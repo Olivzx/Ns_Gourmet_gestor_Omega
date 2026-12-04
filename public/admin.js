@@ -216,8 +216,12 @@
     const html = Object.entries(payments).length
       ? Object.entries(payments).map(([key, cents]) => `<div class="payment-row"><span>${esc(labels[key] || key)}</span><div class="payment-bar"><i style="width:${Math.max(5, cents / max * 100)}%"></i></div><strong>${brl(cents)}</strong></div>`).join("")
       : '<div class="empty-state">Nenhuma movimentação registrada.</div>';
-    $("payment-breakdown").innerHTML = html;
-    $("finance-payment").innerHTML = html;
+    // O dashboard redesenhado não possui mais o painel legado "payment-breakdown".
+    // O detalhamento continua sendo exibido na seção Financeiro.
+    const dashboardPaymentBreakdown = $("payment-breakdown");
+    if (dashboardPaymentBreakdown) dashboardPaymentBreakdown.innerHTML = html;
+    const financePaymentBreakdown = $("finance-payment");
+    if (financePaymentBreakdown) financePaymentBreakdown.innerHTML = html;
   }
 
   function renderTopProducts() {
@@ -406,13 +410,22 @@
     try {
       if (!navigator.onLine) throw new Error("Sem conexão com a internet.");
       overview = await api("/api/admin/overview");
-      render();
-      const now = new Date();
-      const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
+      const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
       status.classList.remove("sync-error");
       status.title = "Conexão ativa · última sincronização " + time;
       status.innerHTML = `<i></i> Atualizado às ${time}`;
       $("sidebar-updated").textContent = `Atualizado às ${time}`;
+
+      // Falhas de renderização não são falhas de conexão/API.
+      try {
+        render();
+      } catch (renderError) {
+        console.error("Falha ao renderizar os dados administrativos:", renderError);
+        status.classList.add("sync-error");
+        status.title = "Dados recebidos, mas houve uma falha ao exibir o painel: " + (renderError.message || "erro desconhecido");
+        status.innerHTML = "<i></i> Erro ao exibir painel";
+        if (!silent) toast("Os dados chegaram do servidor, mas o painel não conseguiu exibi-los. Atualize a página.");
+      }
     } catch (error) {
       if (error.statusCode === 401 || /autenticação/i.test(error.message)) { location.reload(); return; }
       status.classList.add("sync-error");
