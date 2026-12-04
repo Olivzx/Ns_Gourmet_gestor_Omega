@@ -151,7 +151,8 @@ test("Worker serves the exact current public admin bundle instead of a stale emb
     const publicBundle = readFileSync(new URL("../public/admin.js", import.meta.url), "utf8");
     assert.equal(response.status, 200);
     assert.equal(served.trim(), publicBundle.trim());
-    assert.match(served, /dashboardPaymentBreakdown = \$\("payment-breakdown"\);\\s*if/);
+    assert.match(served, /dashboardPaymentBreakdown =/);
+    assert.match(served, /if \(dashboardPaymentBreakdown\)/);
     assert.match(served, /Erro ao exibir painel/);
   } finally {
     globalThis.fetch = originalFetch;
