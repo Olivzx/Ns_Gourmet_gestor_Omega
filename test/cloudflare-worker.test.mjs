@@ -140,6 +140,7 @@ test("order endpoint returns a controlled error when Supabase secrets are missin
 });
 
 
+// Regression: Worker output must stay byte-for-byte aligned with public/admin.js.
 test("Worker serves the exact current public admin bundle instead of a stale embedded copy", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => Response.json({ email: "ns_gourmet@profissional.com" });
