@@ -236,3 +236,76 @@ button.primary-button:hover,.product-actions button:hover,.availability.availabl
  .managed-remove-item{grid-column:2}
  .managed-order-totals{grid-template-columns:1fr}
 }
+
+
+/* NS Gourmet dashboard refresh — warm bakery visual system */
+:root{--ink:#39271e;--muted:#8a766a;--wine:#75432c;--wine-dark:#59311f;--line:#f0dfd2;--paper:#fffdf9;--canvas:#fbf5ed;--soft:#f8e9df;--green:#66835c;--rose:#d98f8c;--caramel:#c38b55}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,"Segoe UI",sans-serif}
+.admin-shell{grid-template-columns:250px minmax(0,1fr);background:var(--canvas)}
+.admin-sidebar{background:linear-gradient(180deg,#573321 0%,#3d261b 100%);padding:26px 16px 18px;box-shadow:8px 0 28px #4b2c1712}
+.admin-brand-block{justify-content:center;padding:8px 6px 34px}
+.admin-brand{font-family:Georgia,serif;font-size:25px;letter-spacing:-.04em;color:#fff4e8}
+.admin-brand strong{color:#e8c8a9}
+.nav-item{min-height:45px;border-radius:10px;color:#ead9cc;padding:0 13px;font-size:12px;transition:.18s}
+.nav-item:hover,.nav-item.active{background:linear-gradient(90deg,#bd7868,#a65f50);color:white;box-shadow:0 6px 16px #24140e30}
+.nav-icon{font-size:17px}
+.sidebar-footer{border-color:#ffffff22}
+.sidebar-footer small{color:#d3bca9}
+.admin-topbar{height:86px;background:#fffdf9;border-bottom:1px solid var(--line);padding:0 clamp(22px,3vw,42px)}
+.admin-topbar h1{font-family:Georgia,serif;font-size:27px;color:var(--ink)}
+.admin-content{padding:28px clamp(20px,3vw,42px) 46px}
+.admin-section.active{animation:dashboardFade .22s ease}
+@keyframes dashboardFade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dashboard-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 22px}
+.dashboard-welcome h2{font:500 clamp(23px,2.2vw,31px) Georgia,serif;margin:6px 0;color:var(--ink)}
+.dashboard-welcome p{margin:0;color:var(--muted);font-size:12px}
+.dashboard-welcome .primary-button{white-space:nowrap;padding:13px 17px;box-shadow:0 7px 18px #75432c20}
+.metrics-grid{gap:14px;margin-bottom:16px}
+.metric-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fffefa,#fff9f2);border:1px solid #f0dfd2;border-radius:14px;padding:17px 18px;box-shadow:0 5px 18px #6a3b1b08}
+.metric-card:after{content:"";position:absolute;width:94px;height:94px;border-radius:50%;right:-40px;top:-44px;background:#f7e7dc80}
+.metric-card span{font-size:11px;color:#806b5d}
+.metric-card strong{font:500 27px Georgia,serif;color:#39271e;margin:8px 0 4px}
+.metric-card small{font-size:10px;color:#8e7b6e}
+.metric-icon{float:right;width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#f8e5df;color:#9b5e4e;font-size:16px;font-weight:800}
+.metric-revenue .metric-icon,.metric-products .metric-icon{background:#f8ebd8;color:#a8783e}
+.dashboard-grid{gap:15px;margin-bottom:15px}
+.dashboard-primary-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr)}
+.dashboard-secondary-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel-card{border:1px solid #f0dfd2;border-radius:14px;background:#fffdf9;padding:19px;box-shadow:0 5px 18px #6a3b1b08}
+.panel-heading{margin-bottom:16px;gap:12px}
+.panel-heading h2,.section-subtitle{font:500 20px Georgia,serif;color:var(--ink)}
+.panel-kicker{font-size:9px;letter-spacing:.15em;color:#a36a51}
+.panel-heading button{color:#92563e}
+.panel-period{font-size:10px;color:var(--muted);background:#fbf0e7;border-radius:30px;padding:7px 10px}
+.dashboard-sales-chart{height:190px;min-width:0}
+.dashboard-sales-chart svg{width:100%;height:100%;overflow:visible}
+.chart-legend{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;color:#826f62;font-size:10px}
+.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{width:8px;height:8px;border-radius:50%;background:#c47c69}
+.chart-legend small{font-size:9px;color:#a18f83}
+.top-products{gap:0}
+.top-product-row{grid-template-columns:26px minmax(0,1fr) 42px;gap:10px;padding:10px 0;border-bottom:1px solid #f4e9df}
+.top-product-row:last-child{border:0}
+.top-product-row>span:first-child{font-weight:600;color:#554033}
+.top-product-row b{font:600 15px Georgia;color:#9a5b42}
+.top-product-bar{grid-column:2;grid-row:2;height:5px;margin-top:-4px}
+.top-product-row>span:first-child:before{content:counter(product-rank);display:none}
+.dashboard-status-chart{display:grid;gap:11px}
+.dashboard-status-row{display:grid;grid-template-columns:105px minmax(0,1fr) 28px;gap:9px;align-items:center;font-size:10px;color:#715e51}
+.dashboard-status-track{height:8px;border-radius:20px;background:#f3e9e0;overflow:hidden}
+.dashboard-status-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#c98670,#e2ad89)}
+.dashboard-status-row strong{text-align:right;color:#4b362a}
+.dashboard-stock-alerts{display:grid;gap:0}
+.stock-alert-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3e8de;font-size:11px}
+.stock-alert-row:last-child{border:0}
+.stock-alert-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#fff0e5;color:#b56a3d}
+.stock-alert-row strong,.stock-alert-row small{display:block}
+.stock-alert-row small{color:var(--muted);font-size:9px;margin-top:3px}
+.stock-alert-empty{padding:18px 4px;color:#6c835d;font-size:11px}
+.dashboard-recent-panel{margin-top:0}
+.recent-order{grid-template-columns:minmax(140px,1fr) 110px 85px 90px;padding:13px 2px;border-color:#f2e8df}
+.recent-order strong{font-size:11px}
+.status-pill{font-size:9px;border-radius:30px;padding:6px 10px}
+.primary-button{background:var(--wine);border-radius:9px}
+.quiet-button,.view-store,.search-field{border-radius:9px}
+@media(max-width:1100px){.dashboard-primary-grid{grid-template-columns:1fr 1fr}.dashboard-secondary-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{background:linear-gradient(180deg,#573321,#3d261b)}.dashboard-welcome{align-items:flex-start;flex-direction:column}.dashboard-welcome .primary-button{width:100%}.dashboard-primary-grid,.dashboard-secondary-grid{grid-template-columns:1fr}.dashboard-sales-chart{height:160px}.chart-legend{align-items:flex-start;flex-direction:column}.recent-order{grid-template-columns:1fr 90px}.recent-order>:nth-child(3){display:none}.panel-card{padding:15px}.admin-topbar h1{font-size:22px}}
