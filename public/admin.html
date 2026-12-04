@@ -45,22 +45,41 @@
 
       <main class="admin-content">
         <section class="admin-section active" id="dashboard-section">
-          <div class="metrics-grid">
-            <article class="metric-card"><span>Faturamento ativo</span><strong id="metric-gross">R$ 0,00</strong><small>Pedidos não cancelados</small></article>
-            <article class="metric-card"><span>Pedidos pendentes</span><strong id="metric-pending">0</strong><small>Aguardando conclusão</small></article>
-            <article class="metric-card"><span>Entregas concluídas</span><strong id="metric-delivered">0</strong><small id="metric-delivered-value">R$ 0,00 recebido</small></article>
-            <article class="metric-card"><span>Produtos ativos</span><strong id="metric-products">0</strong><small id="metric-products-total">0 no catálogo</small></article>
+          <div class="dashboard-welcome">
+            <div><span class="panel-kicker">NS GOURMET · CENTRAL DE OPERAÇÕES</span><h2>Olá! Bom ter você por aqui.</h2><p>Acompanhe o movimento da sua confeitaria e organize o dia.</p></div>
+            <button class="primary-button" type="button" data-go="orders">Acompanhar pedidos <span aria-hidden="true">↗</span></button>
           </div>
-          <div class="dashboard-grid">
+          <div class="metrics-grid dashboard-metrics">
+            <article class="metric-card metric-orders"><div class="metric-icon">▣</div><span>Pedidos ativos</span><strong id="metric-pending">0</strong><small>Aguardando ou em andamento</small></article>
+            <article class="metric-card metric-revenue"><div class="metric-icon">R$</div><span>Faturamento ativo</span><strong id="metric-gross">R$ 0,00</strong><small>Pedidos não cancelados</small></article>
+            <article class="metric-card metric-delivery"><div class="metric-icon">⌁</div><span>Entregas concluídas</span><strong id="metric-delivered">0</strong><small id="metric-delivered-value">R$ 0,00 recebido</small></article>
+            <article class="metric-card metric-products"><div class="metric-icon">♢</div><span>Produtos disponíveis</span><strong id="metric-products">0</strong><small id="metric-products-total">0 no catálogo</small></article>
+          </div>
+          <div class="dashboard-grid dashboard-primary-grid">
+            <section class="panel-card chart-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">DESEMPENHO</span><h2>Movimento dos últimos 7 dias</h2></div><span class="panel-period">Pedidos registrados</span></div>
+              <div id="dashboard-sales-chart" class="dashboard-sales-chart" role="img" aria-label="Gráfico de pedidos dos últimos sete dias"></div>
+              <div class="chart-legend"><span><i></i> Faturamento por dia</span><small>Calculado a partir dos pedidos registrados</small></div>
+            </section>
+            <section class="panel-card best-sellers-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">DESTAQUES</span><h2>Produtos mais vendidos</h2></div><button type="button" data-go="products">Ver catálogo ↗</button></div>
+              <div id="top-products" class="top-products"></div>
+            </section>
+          </div>
+          <div class="dashboard-grid dashboard-secondary-grid">
             <section class="panel-card">
-              <div class="panel-heading"><div><span class="panel-kicker">OPERAÇÃO</span><h2>Pedidos recentes</h2></div><button type="button" data-go="orders">Ver todos</button></div>
-              <div id="recent-orders" class="recent-orders"></div>
+              <div class="panel-heading"><div><span class="panel-kicker">ACOMPANHAMENTO</span><h2>Status dos pedidos</h2></div><button type="button" data-go="orders">Ver todos ↗</button></div>
+              <div id="dashboard-status-chart" class="dashboard-status-chart"></div>
             </section>
             <section class="panel-card">
-              <div class="panel-heading"><div><span class="panel-kicker">FINANCEIRO</span><h2>Recebimentos</h2></div></div>
-              <div id="payment-breakdown" class="payment-breakdown"></div>
+              <div class="panel-heading"><div><span class="panel-kicker">ATENÇÃO</span><h2>Alertas de estoque</h2></div><button type="button" data-go="products">Gerenciar ↗</button></div>
+              <div id="dashboard-stock-alerts" class="dashboard-stock-alerts"></div>
             </section>
           </div>
+          <section class="panel-card dashboard-recent-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">ATIVIDADE RECENTE</span><h2>Pedidos recentes</h2></div><button type="button" data-go="orders">Abrir gestão de pedidos ↗</button></div>
+            <div id="recent-orders" class="recent-orders"></div>
+          </section>
         </section>
 
         <section class="admin-section" id="orders-section">
