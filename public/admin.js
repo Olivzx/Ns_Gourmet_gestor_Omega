@@ -166,6 +166,7 @@
     $("finance-monthly").textContent = brl(periods.monthlyCents);
     $("finance-month-label").textContent = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date());
     renderTopProducts();
+    renderDashboardVisuals();
 
     renderPayments();
     renderRecentOrders();
@@ -174,6 +175,37 @@
     renderDeliveries();
     renderProducts();
     renderFinanceStatus();
+  }
+
+
+  function renderDashboardVisuals() {
+    const orders = overview.orders || [];
+    const products = overview.products || [];
+    const statusKeys = Object.keys(statusLabels);
+    const counts = Object.fromEntries(statusKeys.map(key => [key, orders.filter(order => order.status === key).length]));
+    const total = Math.max(orders.length, 1);
+    const statusColors = { novo:"#d9a66d", preparando:"#c18b70", pronto:"#8c9eaa", saiu_entrega:"#b98b55", entregue:"#77936a", cancelado:"#c77b73" };
+    $("dashboard-status-chart").innerHTML = statusKeys.map(key => `
+      <div class="dashboard-status-row"><span>${esc(statusLabels[key])}</span><div class="dashboard-status-track"><i style="width:${Math.max(counts[key] / total * 100, counts[key] ? 5 : 0)}%;background:${statusColors[key]}"></i></div><strong>${counts[key]}</strong></div>`).join("");
+    const alerts = products.filter(product => product.available === false || (product.stockQuantity !== null && typeof product.stockQuantity !== "undefined" && Number(product.stockQuantity) <= 3))
+      .sort((a,b) => Number(a.stockQuantity ?? 9999) - Number(b.stockQuantity ?? 9999)).slice(0,4);
+    $("dashboard-stock-alerts").innerHTML = alerts.length ? alerts.map(product => {
+      const out = product.available === false || Number(product.stockQuantity) <= 0;
+      return `<div class="stock-alert-row"><span class="stock-alert-icon">${out ? "!" : "△"}</span><div><strong>${esc(product.name)}</strong><small>${out ? "Indisponível no catálogo" : `Estoque baixo · ${Number(product.stockQuantity)} unidade(s)`}</small></div></div>`;
+    }).join("") : '<div class="stock-alert-empty">Tudo certo! Nenhum alerta de estoque no momento.</div>';
+    const now = new Date();
+    const days = Array.from({length:7},(_,i)=>{const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return d;});
+    const daily = days.map(day => orders.filter(order => {
+      if(order.status === "cancelado" || !order.createdAt) return false;
+      const date=new Date(order.createdAt); return date.toDateString()===day.toDateString();
+    }).reduce((sum,order)=>sum+Number(order.totalCents||0),0));
+    const max=Math.max(...daily,100);
+    const w=560,h=180,left=30,right=12,top=12,bottom=27;
+    const points=daily.map((value,i)=>({x:left+i*(w-left-right)/6,y:top+(h-top-bottom)*(1-value/max)}));
+    const line=points.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+    const area=line+` L ${points[6].x} ${h-bottom} L ${points[0].x} ${h-bottom} Z`;
+    const labels=days.map(day=>new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit"}).format(day));
+    $("dashboard-sales-chart").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Faturamento diário nos últimos sete dias"><defs><linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#d98f8c" stop-opacity=".32"/><stop offset="100%" stop-color="#d98f8c" stop-opacity=".02"/></linearGradient></defs>${[0,.5,1].map(t=>{const y=top+t*(h-top-bottom);return `<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#f1e6dc" stroke-dasharray="3 4"/>`}).join("")}<path d="${area}" fill="url(#salesFill)"/><path d="${line}" fill="none" stroke="#bd7968" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#fffdf9" stroke="#bd7968" stroke-width="2"><title>${labels[i]}: ${brl(daily[i])}</title></circle><text x="${p.x}" y="${h-7}" text-anchor="middle" fill="#9a8779" font-size="10">${labels[i]}</text>`).join("")}</svg>`;
   }
 
   function renderPayments() {
