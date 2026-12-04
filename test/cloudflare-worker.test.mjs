@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker from "../src/index.mjs";
 
 const env = {
@@ -138,6 +139,24 @@ test("order endpoint returns a controlled error when Supabase secrets are missin
   assert.match((await response.clone().json()).error, /banco ainda não foi configurada/i);
 });
 
+
+test("Worker serves the exact current public admin bundle instead of a stale embedded copy", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ email: "ns_gourmet@profissional.com" });
+  try {
+    const response = await worker.fetch(request("/admin.js", {
+      headers: { cookie: "nsg_admin_access=test-access" },
+    }), env);
+    const served = await response.text();
+    const publicBundle = readFileSync(new URL("../public/admin.js", import.meta.url), "utf8");
+    assert.equal(response.status, 200);
+    assert.equal(served.trim(), publicBundle.trim());
+    assert.match(served, /dashboardPaymentBreakdown = \$\("payment-breakdown"\);\\s*if/);
+    assert.match(served, /Erro ao exibir painel/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("admin JavaScript is hidden until a valid admin session exists", async () => {
   const originalFetch = globalThis.fetch;
