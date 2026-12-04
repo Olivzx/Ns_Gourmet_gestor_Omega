@@ -7,12 +7,13 @@
   let orderFilter = "todos";
   let heroImageDataUrl = "";
   let pollingTimer = null;
+  let refreshInFlight = false;
   let deliveryRates = [];
   let managedOrderItems = [];
   let editingManagedOrderId = null;
 
   async function api(url, options = {}) {
-    const response = await fetch(url, options);
+    const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error(data.error || "Não foi possível concluir a operação.");
@@ -399,16 +400,27 @@
   }
 
     async function refresh({ silent = true } = {}) {
+    if (refreshInFlight) return;
+    refreshInFlight = true;
+    const status = $("sync-status");
     try {
+      if (!navigator.onLine) throw new Error("Sem conexão com a internet.");
       overview = await api("/api/admin/overview");
       render();
-      const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
-      $("sync-status").innerHTML = `<i></i> Atualizado às ${time}`;
+      const now = new Date();
+      const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
+      status.classList.remove("sync-error");
+      status.title = "Conexão ativa · última sincronização " + time;
+      status.innerHTML = `<i></i> Atualizado às ${time}`;
       $("sidebar-updated").textContent = `Atualizado às ${time}`;
     } catch (error) {
-      if (error.statusCode === 401 || /autenticação/i.test(error.message)) location.reload();
+      if (error.statusCode === 401 || /autenticação/i.test(error.message)) { location.reload(); return; }
+      status.classList.add("sync-error");
+      status.title = error.message || "Não foi possível consultar o servidor.";
+      status.innerHTML = "<i></i> Falha na atualização";
       if (!silent) toast(error.message);
-      $("sync-status").innerHTML = "<i style=\"background:#b66d62\"></i> Falha na atualização";
+    } finally {
+      refreshInFlight = false;
     }
   }
 
@@ -869,7 +881,9 @@
   loadConfig();
   loadDeliveryRates();
   refresh({ silent: false });
-  pollingTimer = setInterval(() => refresh(), 5000);
+  pollingTimer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  window.addEventListener("online", () => refresh({ silent: false }));
 })();
 
 (() => {
